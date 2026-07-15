@@ -1,53 +1,103 @@
 # ⏱ DevTime Manager
 
-Gerenciador de tempo para desenvolvedores: rastreie horas por tarefa e projeto, use a técnica Pomodoro, acompanhe metas diárias e exporte relatórios — tudo direto no navegador, sem instalar nada.
+Gerenciador de tempo para desenvolvedores. Roda em **dois modos a partir do mesmo código**:
 
-![Dashboard do DevTime Manager](docs/screenshot-dashboard.png)
+- **Web** — abra o `index.html` no navegador. Rastreamento manual (timer, tarefas, Pomodoro, relatórios), dados no `localStorage`. Sem instalação.
+- **Desktop (Electron)** — além de tudo acima, **rastreia automaticamente** qual aplicativo/janela está em foco, detecta ociosidade, captura screenshots opcionais e usa o Claude para gerar relatórios de uso. Dados 100% locais em SQLite.
 
-## Funcionalidades
+> **Automonitoramento consentido.** Este app observa o *seu próprio* computador, no modelo de RescueTime/ActivityWatch/ManicTime. Nada sai da sua máquina sem uma ação explícita sua. Não é uma ferramenta para vigiar terceiros.
 
-- **Timer de trabalho** — inicie/pare o cronômetro vinculado a uma tarefa (ou avulso), com anotações. O timer sobrevive a recarregamentos da página.
-- **Tarefas e projetos** — organize tarefas com projeto, estimativa em minutos e tags; acompanhe o status (*A fazer → Fazendo → Concluída*) e o tempo total gasto vs. estimado.
-- **Pomodoro** — ciclos configuráveis de foco, pausa curta e pausa longa. Cada sessão de foco concluída é registrada automaticamente no histórico, com aviso sonoro opcional.
-- **Registro manual** — adicione blocos de tempo retroativos (data, hora de início e duração).
-- **Dashboard** — total de hoje e da semana, progresso da meta diária, pomodoros do dia, gráfico dos últimos 7 dias e distribuição de tempo por projeto.
-- **Relatórios** — filtre por período (hoje/semana/mês/tudo) e por projeto; veja totais, dias ativos e média por dia; exporte para **CSV** (compatível com Excel em pt-BR, separador `;`).
-- **Backup** — exporte e importe todos os dados em JSON; opção de apagar tudo.
-
-## Como usar
-
-Não há dependências nem build. Basta abrir o `index.html` no navegador:
+## Modo web (sem instalação)
 
 ```bash
-# opção 1: abrir direto
-xdg-open index.html        # Linux
-open index.html            # macOS
-
-# opção 2: servir localmente
-python3 -m http.server 8000
-# e acessar http://localhost:8000
+# duplo clique no index.html, ou:
+python3 -m http.server 8000   # e acesse http://localhost:8000
 ```
 
-## Onde ficam os dados
+## Modo desktop (Electron)
 
-Todos os dados são salvos no **localStorage do navegador** (chave `devtime-manager:v1`). Nada sai da sua máquina. Como o armazenamento é por navegador/perfil, use o backup em JSON (em *Configurações → Dados*) para migrar entre máquinas ou navegadores.
+Requer Node.js ≥ 18.18.
+
+```bash
+npm install          # instala deps e recompila módulos nativos (install-app-deps)
+npm start            # roda o app
+```
+
+Habilite a IA opcional definindo a chave **antes** de abrir o app:
+
+```bash
+export ANTHROPIC_API_KEY="sk-ant-..."   # macOS/Linux
+npm start
+```
+
+O app funciona 100% sem chave — a aba **Insights** apenas fica desabilitada.
+
+### Gerar instaladores
+
+```bash
+npm run dist          # plataforma atual
+npm run dist:mac      # dmg + zip
+npm run dist:win      # nsis
+npm run dist:linux    # AppImage
+```
+
+## O que o modo desktop adiciona
+
+| Aba | O quê |
+|-----|-------|
+| **📡 Atividade** | Tempo por app hoje, linha do tempo, e regras regex `app/título → projeto` aplicadas na leitura (recategoriza o histórico retroativamente). |
+| **✨ Insights** | Resumo do dia em linguagem natural (Claude Haiku, a partir dos eventos **agregados em texto** — nenhuma imagem enviada) e análise sob demanda de **um** screenshot (Claude Sonnet, visão). |
+| **🔒 Privacidade** | Captura de tela opt-in (desligada por padrão), denylist de apps sensíveis checada **antes** de capturar, blur irreversível, retenção configurável, e inicialização automática. |
+
+Um ícone na bandeja indica se está gravando ou pausado; **Ctrl/Cmd + Shift + P** pausa tudo globalmente.
+
+## Como o Claude é usado (e como não é)
+
+- O rastreamento é **100% local e gratuito** — janela ativa + regras.
+- A IA entra por cima, **sob demanda**: o resumo diário manda só texto agregado (custo de centavos com Haiku); a visão sobre screenshots roda só quando você aciona.
+- Screenshots **nunca** são enviados automaticamente. O resumo noturno agendado usa a **Batch API** (50% mais barato).
+
+## Permissões e limites por sistema operacional
+
+| Plataforma | Janela ativa | Captura de tela | Observações |
+|------------|--------------|-----------------|-------------|
+| **Windows** | sem permissão | sem permissão | Recomendado assinar (Azure Trusted Signing) para evitar o aviso do SmartScreen. |
+| **macOS** | exige **Gravação de Tela** para ler títulos | exige **Gravação de Tela** (TCC) | É a **mesma** permissão. Conceda em *Ajustes → Privacidade e Segurança → Gravação de Tela*. Assinatura Developer ID + notarização é praticamente obrigatória: sem assinatura estável, o macOS re-pede a permissão a cada build (o TCC vincula a permissão à assinatura). No Sequoia o sistema re-confirma mensalmente. |
+| **Linux (X11)** | funciona (via `xprop`/`xwininfo`) | funciona | Instale `x11-utils`. |
+| **Linux (Wayland)** | **não exposto** pelo compositor | passa pelo portal (diálogo) | Sem API genérica de janela ativa. O app **degrada para rastrear só a ociosidade**. Use X11/XWayland para captação completa. |
+
+## Assinatura de código (opcional, ativa quando há credenciais)
+
+- **macOS — notarização:** adicione `"notarize": true` em `build.mac` no `package.json` e exporte `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` e `APPLE_TEAM_ID`. Requer certificado *Developer ID Application* (Apple Developer Program, US$99/ano).
+- **Windows — Azure Trusted Signing:** adicione `azureSignOptions` em `build.win` e exporte as credenciais Azure. Builds sem credenciais saem sem assinatura (funcionam, mas o SmartScreen alerta).
+- **Linux:** AppImage não requer assinatura.
 
 ## Estrutura do projeto
 
 ```
-index.html          # layout e telas (dashboard, timer, pomodoro, relatórios, configurações)
-css/styles.css      # tema escuro, responsivo
-js/utils.js         # formatação de datas/durações e helpers
-js/storage.js       # estado da aplicação + persistência em localStorage
-js/pomodoro.js      # máquina de estados do Pomodoro
-js/app.js           # renderização, navegação e eventos
+index.html            # UI (renderer no desktop; app completo na web)
+css/styles.css        # tema escuro, responsivo, + estilos das abas desktop
+js/                   # app web: utils, storage, pomodoro, app  +  desktop.js (cola do Electron)
+main.js               # processo main do Electron (janela, bandeja, single-instance, IPC)
+preload.js            # ponte segura renderer ↔ main (contextBridge)
+electron/
+  tracker.js          # get-windows (polling 1s) + powerMonitor (ociosidade)
+  db.js               # better-sqlite3 (WAL) — eventos, idle, shots, meta
+  merge.js            # mesclagem pura de heartbeats (testável)
+  categorize.js       # regras regex app/título → projeto (puro, testável)
+  screenshots.js      # desktopCapturer + sharp + denylist + retenção
+  ai.js               # SDK do Claude — resumo (Haiku), visão (Sonnet), Batch
+  tray.js, autostart.js
+build/                # ícones (gerados por gen-icons.js) + entitlements mac
+test/logic.test.js    # teste da lógica de dados (merge + categorização + SQLite)
 ```
 
-Vanilla JavaScript (ES2020), sem frameworks — os arquivos são carregados como scripts simples, então o app funciona inclusive aberto via `file://`.
+## Testes
 
-## Ideias futuras
+```bash
+npm test    # exercita merge de heartbeats, categorização e o schema SQLite
+```
 
-- Atalhos de teclado (espaço para iniciar/parar o timer)
-- Notificações do navegador ao fim de cada fase do Pomodoro
-- Sincronização opcional com backend
-- Metas por projeto e relatórios semanais por e-mail
+## Dados & privacidade
+
+Modo web: `localStorage`. Modo desktop: SQLite em `app.getPath('userData')` e screenshots (se ativados) em `userData/screenshots/AAAA-MM-DD/`. Nada é transmitido sem uma ação sua; a IA é opt-in por variável de ambiente.

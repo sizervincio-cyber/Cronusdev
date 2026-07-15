@@ -23,7 +23,10 @@
     <button class="nav-btn" data-view="tracker">⏱ Timer &amp; Tarefas</button>
     <button class="nav-btn" data-view="pomodoro">🍅 Pomodoro</button>
     <button class="nav-btn" data-view="reports">📁 Relatórios</button>
+    <button class="nav-btn desktop-only hidden" data-view="activity">📡 Atividade</button>
+    <button class="nav-btn desktop-only hidden" data-view="insights">✨ Insights</button>
     <button class="nav-btn" data-view="settings">⚙️ Configurações</button>
+    <button class="nav-btn desktop-only hidden" data-view="privacy">🔒 Privacidade</button>
   </nav>
 
   <button class="timer-chip hidden" id="sidebar-timer-chip" data-view="tracker" title="Ir para o timer">
@@ -232,7 +235,117 @@
     </div>
   </section>
 
+  <!-- ============ ATIVIDADE (desktop) ============ -->
+  <section class="view" id="view-activity">
+    <h1>Atividade automática</h1>
+    <p class="muted small" id="activity-status" style="margin-top:-8px"></p>
+
+    <div class="stats-grid">
+      <div class="card stat">
+        <div class="stat-label">Rastreado hoje</div>
+        <div class="stat-value mono" id="act-total">0min</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Apps distintos</div>
+        <div class="stat-value mono" id="act-apps">0</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Estado</div>
+        <div class="stat-value mono" id="act-state">—</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card">
+        <h2>Linha do tempo de hoje</h2>
+        <div id="act-timeline" class="timeline"></div>
+      </div>
+      <div class="card">
+        <h2>Tempo por app</h2>
+        <div id="act-byapp" class="list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Regras app/título → projeto</h2>
+      <p class="muted small">Aplicadas na leitura — editar uma regra recategoriza todo o histórico.</p>
+      <form id="form-rule" class="form-row" style="margin:10px 0">
+        <input type="text" id="rule-pattern" placeholder="Regex (ex.: code|vscode)" required>
+        <select id="rule-field" title="Campo"><option value="either">app ou título</option><option value="app">só app</option><option value="title">só título</option></select>
+        <select id="rule-project" title="Projeto"></select>
+        <button class="btn" type="submit">Adicionar</button>
+      </form>
+      <div id="rule-list" class="list"></div>
+    </div>
+  </section>
+
+  <!-- ============ INSIGHTS (desktop) ============ -->
+  <section class="view" id="view-insights">
+    <h1>Insights com IA</h1>
+    <div class="card">
+      <div class="filters">
+        <button class="btn primary" id="btn-ai-summary">🧠 Gerar resumo do dia</button>
+        <button class="btn" id="btn-ai-analyze" title="Analisa o último screenshot capturado">🖼️ Analisar último momento</button>
+        <span class="spacer"></span>
+        <span class="muted small" id="ai-key-state"></span>
+      </div>
+      <div id="ai-output" class="ai-output muted">Clique em “Gerar resumo do dia” para o Claude resumir sua atividade a partir dos dados agregados (em texto — nenhuma imagem é enviada).</div>
+    </div>
+    <p class="muted small">A IA é opcional e sob demanda. Defina a variável de ambiente <span class="mono">ANTHROPIC_API_KEY</span> antes de abrir o app para habilitar. Screenshots nunca são enviados automaticamente.</p>
+  </section>
+
+  <!-- ============ PRIVACIDADE / CAPTURA (desktop) ============ -->
+  <section class="view" id="view-privacy">
+    <h1>Privacidade &amp; captura de tela</h1>
+    <div class="two-col">
+      <div class="card">
+        <h2>Captura de tela</h2>
+        <form id="form-shots" class="form-grid settings-form">
+          <label class="check"><input type="checkbox" id="sh-enabled"> Capturar screenshots (padrão: desligado)</label>
+          <label>Intervalo (min)<input type="number" id="sh-interval" min="1" max="180"></label>
+          <label>Largura máx. (px)<input type="number" id="sh-width" min="320" max="3840"></label>
+          <label>Qualidade WebP<input type="number" id="sh-quality" min="30" max="100"></label>
+          <label class="check"><input type="checkbox" id="sh-blur"> Borrar imagem (irreversível)</label>
+          <label>Retenção (dias)<input type="number" id="sh-retention" min="1" max="365"></label>
+          <button class="btn primary" type="submit">Salvar</button>
+        </form>
+        <div class="form-row" style="margin-top:10px">
+          <button class="btn" id="btn-capture-now" type="button">📸 Capturar agora</button>
+          <button class="btn" id="btn-toggle-pause" type="button">⏸ Pausar tudo</button>
+        </div>
+        <p class="muted small" id="sh-status" style="margin-top:8px"></p>
+      </div>
+      <div class="card">
+        <h2>Apps &amp; títulos que nunca são capturados</h2>
+        <p class="muted small">Antes de cada captura, o app ativo é checado contra esta lista — se casar, a captura é pulada.</p>
+        <label class="settings-form" style="display:block;margin-top:8px">Apps (um por linha)
+          <textarea id="sh-denyapps" rows="5" style="width:100%;font-family:var(--mono);resize:vertical"></textarea>
+        </label>
+        <label class="settings-form" style="display:block;margin-top:10px">Regex de título sensível
+          <input type="text" id="sh-denytitle" style="width:100%">
+        </label>
+        <button class="btn" id="btn-save-deny" type="button" style="margin-top:10px">Salvar exclusões</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Sistema</h2>
+      <label class="check" style="font-size:14px"><input type="checkbox" id="opt-autostart"> Iniciar automaticamente ao ligar o computador</label>
+    </div>
+  </section>
+
 </main>
+
+<!-- modal de retorno de ociosidade -->
+<div class="modal-backdrop hidden" id="idle-modal">
+  <div class="modal card">
+    <h2 style="margin-bottom:8px">Você ficou fora</h2>
+    <p id="idle-text" class="muted">Detectamos um período ocioso.</p>
+    <div class="form-row" style="margin-top:14px">
+      <button class="btn primary" id="idle-keep">Manter esse tempo</button>
+      <button class="btn" id="idle-discard">Descartar</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast hidden" id="toast"></div>
 
@@ -240,5 +353,6 @@
 <script src="js/storage.js"></script>
 <script src="js/pomodoro.js"></script>
 <script src="js/app.js"></script>
+<script src="js/desktop.js"></script>
 </body>
 </html>

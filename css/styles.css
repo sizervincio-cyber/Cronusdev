@@ -495,3 +495,56 @@ select { cursor: pointer; }
   .timer-clock { font-size: 42px; }
   .pomo-time { font-size: 54px; }
 }
+
+/* ============ Desktop: Atividade / Insights / Privacidade ============ */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+.tl-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--panel-2);
+  border-left: 3px solid var(--muted);
+  font-size: 13px;
+}
+.tl-time { color: var(--muted); font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.tl-app { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-dur { color: var(--muted); font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+
+.ai-output {
+  margin-top: 14px;
+  padding: 16px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  min-height: 60px;
+}
+.ai-output.thinking { color: var(--accent); }
+
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, .55);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200;
+}
+.modal { max-width: 420px; width: calc(100% - 40px); margin-bottom: 0; }
+
+textarea {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font: inherit;
+  padding: 9px 12px;
+  border-radius: 9px;
+}
+textarea:focus { outline: none; border-color: var(--accent); }
